@@ -1,6 +1,10 @@
 #include "chat-dock.hpp"
+#include "automation.hpp"
 #include "event-bus.hpp"
 #include "obs-service.hpp"
+#include "overlay-server.hpp"
+#include "music-requests.hpp"
+#include "streamer-hud.hpp"
 #include "task-pool.hpp"
 #include "tiklite-ffi.h"
 
@@ -17,6 +21,7 @@
 #include <QMainWindow>
 #include <QMetaObject>
 #include <QScrollBar>
+#include <QPushButton>
 #include <QTextBrowser>
 #include <QTime>
 #include <QTimer>
@@ -106,7 +111,7 @@ void ChatDockWidget::buildLayout()
     root->setContentsMargins(8, 8, 8, 8);
     root->setSpacing(6);
 
-    // Compact live status + viewer/like counters + optional join toggle
+    // Live status and event filters
     auto *metaRow = new QHBoxLayout();
     metaRow->setContentsMargins(0, 0, 0, 0);
     metaRow->setSpacing(8);
@@ -117,15 +122,82 @@ void ChatDockWidget::buildLayout()
 
     statsLabel_ = new QLabel(QStringLiteral("Viewers: 0  |  Likes: 0"), this);
     metaRow->addWidget(statsLabel_);
-
     metaRow->addStretch();
 
     showJoinsCheck_ = new QCheckBox(QStringLiteral("Joins"), this);
     showJoinsCheck_->setChecked(false);
     showJoinsCheck_->setToolTip(QStringLiteral("Show viewer join messages in chat"));
     metaRow->addWidget(showJoinsCheck_);
-
     root->addLayout(metaRow);
+
+    // Keep desktop HUD actions on their own row so the status line remains compact.
+    auto *hudRow = new QHBoxLayout();
+    hudRow->setContentsMargins(0, 0, 0, 2);
+    hudRow->setSpacing(6);
+
+    auto *hudInfo = new QLabel(QStringLiteral("Desktop HUD"), this);
+    hudInfo->setStyleSheet(QStringLiteral("color: palette(mid); font-size: 11px;"));
+    hudRow->addWidget(hudInfo);
+    hudRow->addStretch();
+
+    auto *hudButton = new QPushButton(QStringLiteral("Show HUD"), this);
+    hudButton->setToolTip(QStringLiteral("Show or hide the private desktop chat HUD."));
+    hudButton->setCursor(Qt::PointingHandCursor);
+    connect(hudButton, &QPushButton::clicked, this, []() {
+        StreamerHudController::shared().toggleVisibility();
+    });
+    hudRow->addWidget(hudButton);
+
+    auto *clickThroughButton = new QPushButton(
+        StreamerHudController::shared().isClickThrough()
+            ? QStringLiteral("Pass clicks: On")
+            : QStringLiteral("Pass clicks: Off"), this);
+    clickThroughButton->setToolTip(QStringLiteral(
+        "Toggle mouse click-through for the Streamer HUD. Use this dock to turn it off again."));
+    clickThroughButton->setCursor(Qt::PointingHandCursor);
+    connect(clickThroughButton, &QPushButton::clicked, this, [clickThroughButton]() {
+        const bool enabled = StreamerHudController::shared().toggleClickThrough();
+        clickThroughButton->setText(enabled ? QStringLiteral("Pass clicks: On")
+                                            : QStringLiteral("Pass clicks: Off"));
+    });
+    hudRow->addWidget(clickThroughButton);
+    auto *overlayRow = new QHBoxLayout();
+    overlayRow->setContentsMargins(0, 0, 0, 2);
+    overlayRow->setSpacing(6);
+
+    auto *overlayButton = new QPushButton(QStringLiteral("Public Overlay URL"), this);
+    overlayButton->setToolTip(QStringLiteral("Start the local Browser Source overlay and copy its URL."));
+    overlayButton->setCursor(Qt::PointingHandCursor);
+    connect(overlayButton, &QPushButton::clicked, this, [this]() {
+        OverlayServer::shared().showSetup(this);
+    });
+    overlayRow->addWidget(overlayButton);
+
+    auto *cssButton = new QPushButton(QStringLiteral("Custom CSS"), this);
+    cssButton->setToolTip(QStringLiteral("Edit public overlay CSS independently for each widget."));
+    cssButton->setCursor(Qt::PointingHandCursor);
+    connect(cssButton, &QPushButton::clicked, this, [this]() {
+        OverlayServer::shared().showEditor(this);
+    });
+    overlayRow->addWidget(cssButton);
+
+    auto *musicButton = new QPushButton(QStringLiteral("Music Requests"), this);
+    musicButton->setToolTip(QStringLiteral("Review chat song requests and play approved local tracks through OBS."));
+    musicButton->setCursor(Qt::PointingHandCursor);
+    connect(musicButton, &QPushButton::clicked, this, [this]() {
+        showMusicRequestDialog(this);
+    });
+    overlayRow->addWidget(musicButton);
+
+    auto *automationButton = new QPushButton(QStringLiteral("Automation"), this);
+    automationButton->setToolTip(QStringLiteral("Configure event-based OBS scene switching."));
+    automationButton->setCursor(Qt::PointingHandCursor);
+    connect(automationButton, &QPushButton::clicked, this, [this]() {
+        showAutomationDialog(this);
+    });
+    overlayRow->addWidget(automationButton);
+    overlayRow->addStretch();
+    root->addLayout(overlayRow);
 
     // Pure Qt6 chat feed (hard-capped at 250 lines to keep memory usage flat)
     chatFeed_ = new QTextBrowser(this);
@@ -344,6 +416,8 @@ void ChatDockWidget::appendChatEvent(const QString &kind, const QString &user, c
     if (kind == QStringLiteral("join") && !showJoinsCheck_->isChecked())
         return;
 
+    EventBus::shared().emitChatEvent(kind, user, text, count, value);
+
     const bool atBottom = isAtBottom();
     const QString ts = QTime::currentTime().toString(QStringLiteral("HH:mm"));
     const QString safeUser = user.toHtmlEscaped();
@@ -402,6 +476,7 @@ void ChatDockWidget::onPollTick()
 
     statsLabel_->setText(QStringLiteral("Viewers: %1  |  Likes: %2")
                              .arg(formatCompactNumber(viewers), formatCompactNumber(likes)));
+    EventBus::shared().emitChatEvent(QStringLiteral("stats"), {}, {}, viewers, likes);
 
     const QJsonArray events = obj.value(QStringLiteral("events")).toArray();
     for (const auto &v : events) {
@@ -553,6 +628,7 @@ void ChatDockController::removeDock()
     if (!dockRegistered_)
         return;
 
+    StreamerHudController::shared().shutdown();
     if (view_) {
         view_->disconnectSafely();
     }
@@ -567,6 +643,7 @@ void ChatDockController::shutdown()
     if (shutdownStarted_)
         return;
     shutdownStarted_ = true;
+    StreamerHudController::shared().shutdown();
     tiklite_chat_disconnect();
     removeDock();
 }
