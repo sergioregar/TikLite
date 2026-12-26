@@ -11,8 +11,8 @@ Stream to TikTok Live directly from OBS Studio 30-33 without copying stream keys
 
 | Platform | Download |
 | --- | --- |
-| Windows | [TikLite-1.1.1-OBS30-33-Setup.exe](https://github.com/sergioregar/TikLite/releases/download/v1.1.1/TikLite-1.1.1-OBS30-33-Setup.exe) <br> [TikLite-1.1.1-OBS30-33-Portable.zip](https://github.com/sergioregar/TikLite/releases/download/v1.1.1/TikLite-1.1.1-OBS30-33-Portable.zip) |
-| Linux | [TikLite-1.1.1-ubuntu-amd64.deb](https://github.com/sergioregar/TikLite/releases/download/v1.1.1/TikLite-1.1.1-ubuntu-amd64.deb) <br> [TikLite-1.1.1-linux-x86_64.tar.gz](https://github.com/sergioregar/TikLite/releases/download/v1.1.1/TikLite-1.1.1-linux-x86_64.tar.gz) |
+| Windows | [TikLite-1.2.0-OBS30-33-Setup.exe](https://github.com/sergioregar/TikLite/releases/download/v1.2.0/TikLite-1.2.0-OBS30-33-Setup.exe) <br> [TikLite-1.2.0-OBS30-33-Portable.zip](https://github.com/sergioregar/TikLite/releases/download/v1.2.0/TikLite-1.2.0-OBS30-33-Portable.zip) |
+| Linux | [TikLite-1.2.0-ubuntu-amd64.deb](https://github.com/sergioregar/TikLite/releases/download/v1.2.0/TikLite-1.2.0-ubuntu-amd64.deb) <br> [TikLite-1.2.0-linux-x86_64.tar.gz](https://github.com/sergioregar/TikLite/releases/download/v1.2.0/TikLite-1.2.0-linux-x86_64.tar.gz) |
 | macOS | Coming soon |
 
 ## How it works
@@ -21,7 +21,7 @@ TikLite adds **TikTok Live** right inside **Settings > Stream > Service**. Sign 
 
 When you press **Start Streaming**, a simple window pops up where you can pick a saved preset, set your stream title, search for a game category, and toggle 18+ content. Once you go live, a **Live Monitor** button shows up under **Stop Streaming** in OBS Controls. Stopping the stream closes your TikTok Live room automatically, and if OBS crashes while live, TikLite closes the leftover room on the next launch.
 
-Selecting **TikTok Live** also adds a **TikTok Live Chat** dock on the right side of OBS to read incoming comments, gifts, likes, and viewer counts in real time. It connects automatically when you start streaming and resets back to its default view when you stop.
+Selecting **TikTok Live** also adds a **TikTok Live Chat** dock on the right side of OBS to read incoming comments, gifts, likes, and viewer counts in real time. It connects automatically when you start streaming and resets back to its default view when you stop. You can also add **TikTok Live Chat Overlay** under **Sources > +** to display chat and gifts directly on your stream canvas without using a Browser Source.
 
 ## Requirements
 
@@ -30,13 +30,13 @@ Windows 64-bit or Linux 64-bit (x86_64), OBS Studio 30, 31, 32, or 33, and an ac
 ## Installation
 
 1. Close OBS Studio.
-2. Download and run [TikLite-1.1.1-OBS30-33-Setup.exe](https://github.com/sergioregar/TikLite/releases/download/v1.1.1/TikLite-1.1.1-OBS30-33-Setup.exe).
+2. Download and run [TikLite-1.2.0-OBS30-33-Setup.exe](https://github.com/sergioregar/TikLite/releases/download/v1.2.0/TikLite-1.2.0-OBS30-33-Setup.exe).
 3. Open OBS Studio, go to **Settings > Stream**, select **TikTok Live**, click **Connect Account**, and press **OK**.
 4. Press **Start Streaming** to enter your title and game category, then go live.
 
-For **OBS Studio Portable** on Windows, download [TikLite-1.1.1-OBS30-33-Portable.zip](https://github.com/sergioregar/TikLite/releases/download/v1.1.1/TikLite-1.1.1-OBS30-33-Portable.zip) and extract the `tiklite` folder into `<OBS Portable>\plugins\` on OBS 33, or `<OBS Portable>\config\obs-studio\plugins\` on OBS 30-32.
+For **OBS Studio Portable** on Windows, download [TikLite-1.2.0-OBS30-33-Portable.zip](https://github.com/sergioregar/TikLite/releases/download/v1.2.0/TikLite-1.2.0-OBS30-33-Portable.zip) and extract the `tiklite` folder into `<OBS Portable>\plugins\` on OBS 33, or `<OBS Portable>\config\obs-studio\plugins\` on OBS 30-32.
 
-On **Linux**, install [TikLite-1.1.1-ubuntu-amd64.deb](https://github.com/sergioregar/TikLite/releases/download/v1.1.1/TikLite-1.1.1-ubuntu-amd64.deb) on Ubuntu 24.04 or newer with `sudo apt install ./TikLite-1.1.1-ubuntu-amd64.deb`, or extract the `tiklite` folder from [TikLite-1.1.1-linux-x86_64.tar.gz](https://github.com/sergioregar/TikLite/releases/download/v1.1.1/TikLite-1.1.1-linux-x86_64.tar.gz) into `~/.config/obs-studio/plugins/` (or `~/.var/app/com.obsproject.Studio/config/obs-studio/plugins/` for Flatpak).
+On **Linux**, install [TikLite-1.2.0-ubuntu-amd64.deb](https://github.com/sergioregar/TikLite/releases/download/v1.2.0/TikLite-1.2.0-ubuntu-amd64.deb) on Ubuntu 24.04 or newer with `sudo apt install ./TikLite-1.2.0-ubuntu-amd64.deb`, or extract the `tiklite` folder from [TikLite-1.2.0-linux-x86_64.tar.gz](https://github.com/sergioregar/TikLite/releases/download/v1.2.0/TikLite-1.2.0-linux-x86_64.tar.gz) into `~/.config/obs-studio/plugins/` (or `~/.var/app/com.obsproject.Studio/config/obs-studio/plugins/` for Flatpak).
 
 ## License
 

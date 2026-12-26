@@ -1,4 +1,5 @@
 #include "chat-dock.hpp"
+#include "chat-overlay-source.hpp"
 #include "obs-integration.hpp"
 #include "obs-service.hpp"
 #include "task-pool.hpp"
@@ -73,6 +74,7 @@ void handleFrontendEvent(enum obs_frontend_event event, void *)
         g_obsStreamedTikLite = false;
         break;
     case OBS_FRONTEND_EVENT_EXIT:
+        tiklite::ChatOverlayHub::shared().shutdown();
         tiklite::ChatDockController::shared().shutdown();
         tiklite::TaskPool::shared().beginShutdown();
         if (tiklite_has_live_session()) {
@@ -128,6 +130,7 @@ bool obs_module_load(void)
     });
 
     tiklite::registerObsService();
+    tiklite::registerChatOverlaySource();
     obs_frontend_add_event_callback(handleFrontendEvent, nullptr);
 
     if (qApp) {
@@ -141,6 +144,7 @@ bool obs_module_load(void)
 
 void obs_module_unload(void)
 {
+    tiklite::ChatOverlayHub::shared().shutdown();
     tiklite::ChatDockController::shared().shutdown();
     tiklite::TaskPool::shared().beginShutdown();
     obs_frontend_remove_event_callback(handleFrontendEvent, nullptr);

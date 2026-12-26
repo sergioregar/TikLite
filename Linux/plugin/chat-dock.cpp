@@ -1,4 +1,5 @@
 #include "chat-dock.hpp"
+#include "chat-overlay-source.hpp"
 #include "event-bus.hpp"
 #include "obs-service.hpp"
 #include "task-pool.hpp"
@@ -220,6 +221,7 @@ void ChatDockWidget::onStreamingStarted()
 {
     streamLive_ = true;
     disconnectSafely();
+    ChatOverlayHub::shared().clear();
     chatFeed_->clear();
     statsLabel_->setText(QStringLiteral("Viewers: 0  |  Likes: 0"));
     statusLabel_->setText(QStringLiteral("Connecting..."));
@@ -276,6 +278,7 @@ void ChatDockWidget::onStreamingStarted()
 void ChatDockWidget::resetToDefaultView()
 {
     disconnectSafely();
+    ChatOverlayHub::shared().clear();
     lastStatus_ = QStringLiteral("offline");
     lastError_.clear();
     statusLabel_->setText(QStringLiteral("Offline"));
@@ -406,11 +409,13 @@ void ChatDockWidget::onPollTick()
     const QJsonArray events = obj.value(QStringLiteral("events")).toArray();
     for (const auto &v : events) {
         const QJsonObject ev = v.toObject();
-        appendChatEvent(ev.value(QStringLiteral("kind")).toString(),
-                        ev.value(QStringLiteral("user")).toString(),
-                        ev.value(QStringLiteral("text")).toString(),
-                        ev.value(QStringLiteral("count")).toInteger(1),
-                        ev.value(QStringLiteral("value")).toInteger(0));
+        const QString kind = ev.value(QStringLiteral("kind")).toString();
+        const QString user = ev.value(QStringLiteral("user")).toString();
+        const QString text = ev.value(QStringLiteral("text")).toString();
+        const qint64 count = ev.value(QStringLiteral("count")).toInteger(1);
+        const qint64 value = ev.value(QStringLiteral("value")).toInteger(0);
+        appendChatEvent(kind, user, text, count, value);
+        ChatOverlayHub::shared().pushEvent(kind, user, text, count, value);
     }
 
     if (status != lastStatus_ || err != lastError_) {
